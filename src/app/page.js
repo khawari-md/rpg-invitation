@@ -17,7 +17,7 @@ export default function Home() {
   }, []);
 
   return (
-    <main className="w-full h-screen overflow-hidden bg-black font-sans">
+    <main className="w-full h-screen overflow-hidden bg-white font-sans">
       
       {/* MESIN KAMERA UTAMA (Framer Motion)
         Div ini membungkus Sky dan Ground. Tingginya 200vh (2x layar).
