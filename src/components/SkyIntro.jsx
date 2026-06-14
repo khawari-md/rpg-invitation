@@ -21,7 +21,7 @@ export default function SkyIntro({ onStart }) {
         className="absolute inset-0 w-full h-full bg-[url('/assets/environment/ground-tile.png')] bg-top bg-repeat z-1"
         style={{ 
           // Lebar 1000px ini menjadi kunci patokan jarak pergeseran animasi
-          backgroundSize: '1000px auto', 
+          backgroundSize: '2000px 1000px', 
           imageRendering: 'pixelated'
         }}
         // INSTRUKSI ANIMASI AWAN

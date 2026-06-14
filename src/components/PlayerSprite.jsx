@@ -14,7 +14,7 @@ export default function PlayerSprite({ isWalking, facingRight }) {
   const idleFrameIndex = 7;    // Gambar ke-8 (indeks 7) untuk posisi diam/idle
   
   // Menyesuaikan ukuran karakter di layar web (0.6 = sekitar 150px)
-  const scaleMultiplier = 0.6; 
+  const scaleMultiplier = 0.4; 
   // ==========================================
 
   useEffect(() => {
