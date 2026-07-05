@@ -3,12 +3,13 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion'; 
 import PlayerSprite from './PlayerSprite';
+import SkyIntro from './SkyIntro';
 
 const GOOGLE_APP_URL = "https://script.google.com/macros/s/AKfycbx8XGoCth8Rdhm4PYubC-C9NVZqU1K1GfKUWC29QtjAO784m6PDYnFLs91zFrPaqsuC/exec"; 
 const STEP = 400;
 
 // FAKTA TEKNIS: Ujung peta (Satu siklus loop) sekarang dikunci di 1600px sesuai permintaan lu
-const LOOP_WIDTH = 1600; 
+const LOOP_WIDTH = 2000; 
 
 export default function GroundMap() {
   const [worldX, setWorldX] = useState(50); 
@@ -18,6 +19,48 @@ export default function GroundMap() {
   const [guestName, setGuestName] = useState("Tamu Undangan");
   const [timeLeft, setTimeLeft] = useState({ hari: 0, jam: 0, menit: 0, detik: 0 });
   
+  // FAKTA TEKNIS: State untuk Layar Intro & Mesin Musik
+  const [showIntro, setShowIntro] = useState(true);
+  const audioRef = useRef(null);
+  const [isMuted, setIsMuted] = useState(false);
+
+  // FAKTA TEKNIS: Jembatan yang akan dikirim ke tombol "Start Quest" di SkyIntro
+  const handleStartAdventure = () => {
+    setShowIntro(false); // Hancurkan layar intro
+    if (audioRef.current) {
+      audioRef.current.play().catch(e => console.log("Audio error:", e));
+      setIsMuted(false);
+    }
+  };
+
+  const toggleMusic = () => {
+    if (audioRef.current) {
+      if (audioRef.current.paused) {
+        audioRef.current.play();
+        setIsMuted(false);
+      } else {
+        audioRef.current.pause();
+        setIsMuted(true);
+      }
+    }
+  };
+
+  // FAKTA TEKNIS: Inisialisasi 0, lalu update hanya saat di browser
+  const [windowWidth, setWindowWidth] = useState(0); 
+  const [isMounted, setIsMounted] = useState(false); // Flag agar UI menunggu browser siap
+
+  useEffect(() => {
+    setIsMounted(true); // Komponen sudah nempel di browser
+    setWindowWidth(window.innerWidth);
+    
+    const handleResize = () => setWindowWidth(window.innerWidth);
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  // FAKTA TEKNIS: State untuk fitur Zoom Gambar (Lightbox) di Galeri
+  const [zoomedImage, setZoomedImage] = useState(null);
+
   const [guestbookData, setGuestbookData] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -55,7 +98,7 @@ export default function GroundMap() {
     if (activeModal) return;
     setFacingRight(dirRight);
     setIsWalking(true);
-    setWorldX(prev => Math.max(200, dirRight ? prev + STEP : prev - STEP));
+    setWorldX(prev => Math.max(50, dirRight ? prev + STEP : prev - STEP));
     
     if (walkTimeoutRef.current) clearTimeout(walkTimeoutRef.current);
     walkTimeoutRef.current = setTimeout(() => setIsWalking(false), 1200); 
@@ -73,23 +116,14 @@ export default function GroundMap() {
     setIsSubmitting(false);
   };
 
-  // FAKTA TEKNIS: State untuk mencari titik tengah layar secara dinamis
-  const [playerOffset, setPlayerOffset] = useState(164); // 164 sebagai fallback sementara
-
-  useEffect(() => {
-    const updateCenter = () => {
-      // Lebar layar dibagi 2, lalu dikurangi setengah dari lebar sprite lu (estimasi 32px)
-      setPlayerOffset(window.innerWidth / 2 - 32); 
-    };
-    
-    updateCenter(); // Panggil saat pertama kali web dibuka
-    window.addEventListener('resize', updateCenter); // Deteksi jika HP diputar (landscape/portrait)
-    
-    return () => window.removeEventListener('resize', updateCenter);
-  }, []);
-
-  const mapX = Math.min(0, -(worldX - playerOffset));
+  // FAKTA TEKNIS: Jika windowWidth masih 0, gunakan 400 sebagai angka aman (fallback)
+  const safeWidth = windowWidth > 0 ? windowWidth : 400; 
+  const centerPos = -(safeWidth / 2);
+  const mapX = centerPos - worldX;
   const playerX = worldX + mapX;
+  const openModal = (modalName) => {
+    setActiveModal(modalName);
+  };
   const closeModal = () => setActiveModal(null);
   
   const currentCycle = Math.floor(worldX / LOOP_WIDTH);
@@ -100,6 +134,44 @@ export default function GroundMap() {
   return (
     <div className="relative w-full h-screen overflow-hidden bg-gradient-to-b from-[#0A98AC] to-sky-200">
       
+      {/* Jangan render apapun yang butuh posisi presisi sampai isMounted = true */}
+      {isMounted && (
+      <>
+      {/* =========================================
+          LAYER SAMPUL: SKY INTRO (Z-Index Tertinggi)
+          ========================================= */}
+      <AnimatePresence>
+        {showIntro && (
+          <motion.div 
+            key="sky-intro"
+            exit={{ opacity: 0, y: "-100%" }} // Animasi layar terangkat ke atas
+            transition={{ duration: 1, ease: "easeInOut" }}
+            className="absolute inset-0 z-[100]"
+          >
+            {/* Kita lempar fungsi handleStartAdventure ke dalam prop onStart */}
+            <SkyIntro onStart={handleStartAdventure} />
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* =========================================
+          ELEMEN AUDIO TERSEMBUNYI
+          ========================================= */}
+      <audio ref={audioRef} src="/assets/music/Festival.mp3" loop />
+
+      {/* =========================================
+          UI HUD: TOMBOL MUTE / UNMUTE (Pojok Kanan Atas)
+          ========================================= */}
+      {/* Kita sembunyikan tombol musik selama Intro masih menyala */}
+      {!showIntro && (
+        <button 
+          onClick={toggleMusic}
+          className="absolute top-4 right-4 z-40 w-10 h-10 bg-stone-900/80 backdrop-blur-sm border-2 border-[#8c5832] rounded-full flex items-center justify-center text-white shadow-lg active:scale-95 transition-transform"
+        >
+          {isMuted ? <span className="text-sm">🔇</span> : <span className="text-sm">🎵</span>}
+        </button>
+      )}
+ 
       {/* 1. HUD TIMER */}
       <div className="absolute top-4 left-0 w-full px-4 z-40 flex justify-center pointer-events-none">
         <div className="bg-stone-900/80 backdrop-blur-sm border-2 border-[#8c5832] rounded-full px-4 py-2 flex items-center gap-4 shadow-lg text-white">
@@ -116,16 +188,18 @@ export default function GroundMap() {
       </div>
 
       {/* 2. INFINITE WORLD MAP */}
-      <motion.div className="absolute top-0 left-0 h-full flex items-end" style={{ width: `${dynamicMapWidth}px` }} animate={{ x: mapX }} transition={{ type: "tween", duration: 1.2, ease: "linear" }}>
+      <motion.div className="absolute top-0 left-0 h-full flex items-end" style={{ width: `${dynamicMapWidth}px`}} animate={{ x: `calc(50vw + ${mapX}px)` }} transition={{ type: "tween", duration: 1.2, ease: "easeInOut" }}>
         <div className="absolute top-0 left-0 w-full bottom-[254px] bg-[url('/assets/environment/ground-tile.png')] bg-repeat-x bg-[length:auto_100%] z-0" />
         <div className="absolute bottom-0 left-0 w-full h-[254px] bg-amber-800 border-t-8 border-green-600 z-10" />
         
         {renderCycles.map(cycle => {
           const offset = cycle * LOOP_WIDTH;
+          // FAKTA TEKNIS: Ini adalah titik 0 maya kita (Tepat di tengah layar)
+          const baseOffset = (safeWidth / 2) + 20;
           return (
             <React.Fragment key={cycle}>
               {/* FAKTA TEKNIS: Pos Surat digeser ke 200 */}
-              <button onClick={() => setActiveModal('letter')} className="absolute bottom-[254px] text-center z-20 focus:outline-none" style={{ left: `${200 + offset}px` }}>
+              <button onClick={() => openModal('letter')} className="absolute bottom-[254px] text-center z-20 focus:outline-none" style={{ left: `${baseOffset + 50 + offset}px` }}>
                 <div className="absolute -top-12 left-1/2 -translate-x-1/2 bg-yellow-400 text-stone-900 text-[10px] uppercase font-black px-2 py-1 border-2 border-stone-900 rounded shadow-md animate-bounce z-10">Buka Surat!<div className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-0 h-0 border-l-[4px] border-l-transparent border-r-[4px] border-r-transparent border-t-[4px] border-t-stone-900" /></div>
                 <div className="absolute inset-0 bg-yellow-300 rounded-full blur-xl animate-pulse opacity-70 scale-150" />
                 <div className="w-12 h-14 bg-red-600 border-4 border-stone-900 rounded-t-full relative flex items-center justify-center shadow-md z-0"><div className="absolute -right-2 top-3 w-4 h-2 bg-amber-500 border-2 border-stone-900 origin-left rotate-12" /><div className="w-6 h-2 bg-stone-900 rounded-sm" /></div>
@@ -133,7 +207,7 @@ export default function GroundMap() {
               </button>
 
               {/* FAKTA TEKNIS: Pos Misi digeser ke 600 */}
-              <button onClick={() => setActiveModal('event')} className="absolute bottom-[254px] text-center z-20 focus:outline-none flex flex-col items-center" style={{ left: `${600 + offset}px` }}>
+              <button onClick={() => openModal('event')} className="absolute bottom-[254px] text-center z-20 focus:outline-none flex flex-col items-center" style={{ left: `${baseOffset + 450 + offset}px` }}>
                 <div className="absolute -top-10 left-1/2 -translate-x-1/2 bg-yellow-400 text-stone-900 text-[10px] uppercase font-black px-2 py-1 border-2 border-stone-900 rounded shadow-md animate-bounce z-10">Cek Misi!<div className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-0 h-0 border-l-[4px] border-l-transparent border-r-[4px] border-r-transparent border-t-[4px] border-t-stone-900" /></div>
                 <div className="absolute inset-0 bg-yellow-300 rounded-full blur-xl animate-pulse opacity-50 scale-150" />
                 <div className="w-36 h-20 bg-[#8c5832] border-4 border-[#4d3019] shadow-md relative z-10 flex items-center justify-center hover:bg-[#7a4c2b] transition-colors">
@@ -144,7 +218,7 @@ export default function GroundMap() {
               </button>
 
               {/* FAKTA TEKNIS: Pos Peti digeser ke 1000 */}
-              <button onClick={() => setActiveModal('gallery')} className="absolute bottom-[254px] text-center z-20 focus:outline-none group" style={{ left: `${1000 + offset}px` }}>
+              <button onClick={() => openModal('gallery')} className="absolute bottom-[254px] text-center z-20 focus:outline-none group" style={{ left: `${baseOffset + 850 + offset}px` }}>
                 <div className="absolute -top-10 left-1/2 -translate-x-1/2 bg-yellow-400 text-stone-900 text-[10px] uppercase font-black px-2 py-1 border-2 border-stone-900 rounded shadow-md animate-bounce z-10">Buka Peti!<div className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-0 h-0 border-l-[4px] border-l-transparent border-r-[4px] border-r-transparent border-t-[4px] border-t-stone-900" /></div>
                 <div className="absolute inset-0 bg-amber-400 rounded-full blur-2xl animate-pulse opacity-60 scale-150" />
                 <div className="w-24 h-16 relative z-0 group-active:scale-95 transition-transform">
@@ -154,7 +228,7 @@ export default function GroundMap() {
               </button>
 
               {/* FAKTA TEKNIS: Pos Altar digeser ke 1400 */}
-              <button onClick={() => setActiveModal('guestbook')} className="absolute bottom-[254px] text-center z-20 focus:outline-none flex flex-col items-center group" style={{ left: `${1400 + offset}px` }}>
+              <button onClick={() => openModal('guestbook')} className="absolute bottom-[254px] text-center z-20 focus:outline-none flex flex-col items-center group" style={{ left: `${baseOffset + 1250 + offset}px` }}>
                 <div className="absolute -top-14 left-1/2 -translate-x-1/2 bg-cyan-400 text-stone-900 text-[10px] uppercase font-black px-2 py-1 border-2 border-stone-900 rounded shadow-md animate-bounce z-30">Tulis Mantra Restu!<div className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-0 h-0 border-l-[4px] border-l-transparent border-r-[4px] border-r-transparent border-t-[4px] border-t-stone-900" /></div>
                 <div className="absolute bottom-10 inset-0 bg-cyan-300 rounded-full blur-2xl animate-pulse opacity-60 scale-150 z-0" />
                 <motion.div animate={{ y: [0, -10, 0] }} transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }} className="relative z-20 w-24 h-16 flex justify-center items-end mb-1 drop-shadow-lg">
@@ -173,15 +247,50 @@ export default function GroundMap() {
                   <div className="w-24 h-6 bg-stone-400 border-4 border-stone-900 rounded-b-sm shadow-md" />
                 </div>
               </button>
+
+              {/* =========================================
+                  FAKTA TEKNIS: POS BARU - KOTAK HADIAH (X=1800) 
+                  ========================================= */}
+              <button onClick={() => openModal('gift')} className="absolute bottom-[254px] text-center z-20 focus:outline-none group" style={{ left: `${baseOffset + 1650 + offset}px` }}>
+                {/* Label & Glow */}
+                <div className="absolute -top-12 left-1/2 -translate-x-1/2 bg-yellow-400 text-stone-900 text-[10px] uppercase font-black px-2 py-1 border-2 border-stone-900 rounded shadow-md animate-bounce z-20">Tanda Kasih!<div className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-0 h-0 border-l-[4px] border-l-transparent border-r-[4px] border-r-transparent border-t-[4px] border-t-stone-900" /></div>
+                <div className="absolute inset-0 bg-pink-400 rounded-full blur-2xl animate-pulse opacity-60 scale-150 z-0" />
+                
+                {/* Visual Kotak Amplop & Kotak Kado */}
+                <div className="relative z-10 flex items-end justify-center gap-1 group-active:scale-95 transition-transform">
+                  {/* Kotak Amplop Kayu */}
+                  <div className="w-12 h-16 bg-[#e6d0a3] border-4 border-[#8c5832] flex justify-center pt-2 rounded-t-sm shadow-md relative">
+                    <div className="w-6 h-1 bg-stone-900 rounded-full"></div> {/* Lubang Amplop */}
+                    <div className="absolute top-6 w-5 h-4 border-2 border-[#8c5832] flex items-center justify-center bg-white/50"><div className="w-2 h-2 bg-yellow-500 rounded-full"></div></div>
+                  </div>
+                  {/* Kotak Kado Merah Muda dgn Pita Kuning */}
+                  <div className="w-14 h-12 bg-rose-500 border-4 border-stone-900 relative shadow-md">
+                    <div className="absolute top-0 left-1/2 -translate-x-1/2 w-2 h-full bg-yellow-400 border-x-2 border-stone-900"></div>
+                    <div className="absolute top-1/2 left-0 -translate-y-1/2 w-full h-2 bg-yellow-400 border-y-2 border-stone-900"></div>
+                    {/* Pita Atas */}
+                    <div className="absolute -top-4 left-1/2 -translate-x-1/2 flex">
+                      <div className="w-3 h-4 bg-yellow-400 border-2 border-stone-900 rounded-full -mr-1 rotate-[-30deg]"></div>
+                      <div className="w-3 h-4 bg-yellow-400 border-2 border-stone-900 rounded-full rotate-[30deg]"></div>
+                    </div>
+                  </div>
+                </div>
+                {/* Meja Alas Kayu */}
+                <div className="w-32 h-4 bg-[#8c5832] border-2 border-[#4d3019] mx-auto relative z-0 shadow-lg rounded-sm mt-0.5"></div>
+              </button>
+
             </React.Fragment>
           );
         })}
       </motion.div>
 
-      {/* 3. PLAYER */}
-      <motion.div className="absolute bottom-[177px] z-20 pointer-events-none" animate={{ x: playerX }} transition={{ type: "tween", duration: 1.2, ease: "linear" }}>
+      {/* 3. PLAYER (Dikunci permanen di tengah layar) */}
+      <div 
+        className="absolute bottom-[177px] z-20 pointer-events-none" 
+        style={{ left: '50vw', transform: 'translateX(-128px)' }} 
+      >
+        {/* Karakter hanya bermain animasi jalan/diam, posisinya tidak berubah */}
         <PlayerSprite isWalking={isWalking} facingRight={facingRight} />
-      </motion.div>
+      </div>
 
       {/* 4. CONTROLS */}
       <div className="absolute bottom-8 left-0 w-full px-8 flex justify-between z-30">
@@ -200,7 +309,7 @@ export default function GroundMap() {
                 <p className="text-xs uppercase tracking-widest text-[#8c5832] font-bold mb-4">Undangan Pernikahan</p>
                 <p className="text-xs text-stone-700 mb-2">Kepada Yth. Bapak/Ibu/Saudara/i:</p>
                 <p className="text-lg font-bold text-stone-900 border-b-2 border-[#8c5832] inline-block px-4 pb-1 mb-4 capitalize">{guestName}</p>
-                <p className="text-xs leading-relaxed text-stone-800 mb-4">Assalamu'alaikum Warahmatullahi Wabarakatuh.<br/><br/>Tanpa Microsoft mengurangi rasa hormat, kami bermaksud mengundang Bapak/Ibu/Saudara/i untuk hadir dan memberikan doa restu pada acara pernikahan kami:</p>
+                <p className="text-xs leading-relaxed text-stone-800 mb-4">Assalamu'alaikum Warahmatullahi Wabarakatuh.<br/><br/>Tanpa mengurangi rasa hormat, kami bermaksud mengundang Bapak/Ibu/Saudara/i untuk hadir dan memberikan doa restu pada acara pernikahan kami:</p>
                 <p className="text-2xl font-black tracking-wide text-stone-950 font-serif mt-2">Khawari</p><p className="text-xs font-bold text-[#8c5832] my-1">&</p><p className="text-2xl font-black tracking-wide text-stone-950 font-serif mb-5">Vina</p>
                 <p className="text-xs leading-relaxed text-stone-800 mb-6">Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Anda berkenan hadir.<br/><br/>Wassalamu'alaikum Warahmatullahi Wabarakatuh.</p>
                 <p className="text-[10px] italic text-stone-600">*Gunakan tombol arah di bawah setelah menutup gulungan ini untuk melihat detail waktu dan lokasi acara.</p>
@@ -234,17 +343,45 @@ export default function GroundMap() {
         {/* C. GALLERY */}
         {activeModal === 'gallery' && (
           <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
-            <motion.div initial={{ scale: 0.8, y: 50, opacity: 0 }} animate={{ scale: 1, y: 0, opacity: 1 }} exit={{ scale: 0.8, y: 50, opacity: 0 }} className="w-full max-w-[380px] bg-stone-900 border-4 border-amber-500 rounded-xl shadow-[0_0_40px_rgba(245,158,11,0.4)] overflow-hidden">
+            <motion.div initial={{ scale: 0.8, y: 50, opacity: 0 }} animate={{ scale: 1, y: 0, opacity: 1 }} exit={{ scale: 0.8, y: 50, opacity: 0 }} className="w-full max-w-[380px] bg-stone-900 border-4 border-amber-500 rounded-xl overflow-hidden shadow-2xl relative">
               <div className="text-center py-4 bg-gradient-to-r from-amber-700 via-yellow-500 to-amber-700 border-b-4 border-amber-900"><h2 className="font-black text-xl uppercase tracking-widest text-stone-900 drop-shadow-md">Artefak Kenangan</h2></div>
               <div className="p-4 grid grid-cols-2 gap-3 max-h-[60vh] overflow-y-auto scrollbar-thin">
-                {['/assets/gallery/ZRS_6491.jpg', '/assets/gallery/ZRS_6446.jpg', '/assets/gallery/ZRS_6212.jpg', '/assets/gallery/DND02054.jpg', '/assets/gallery/DND02207.jpg', '/assets/gallery/DND01687.jpg'].map((src, i) => (
-                  <div key={i} className="aspect-square bg-stone-800 rounded-md border-2 border-amber-700/50 overflow-hidden relative group hover:shadow-[0_0_20px_rgba(253,230,138,0.6)] transition-all">
-                    <div className="absolute top-2 right-2 text-amber-200 text-xs opacity-0 group-hover:opacity-100 z-10">✨</div>
-                    <img src={src} alt={`Galeri ${i+1}`} className="w-full h-full object-cover opacity-80 group-hover:opacity-100 group-hover:scale-110 transition-all duration-500 mix-blend-luminosity group-hover:mix-blend-normal" />
-                  </div>
+                {['/assets/gallery/1.jpeg','/assets/gallery/2.jpeg','/assets/gallery/3.jpeg','/assets/gallery/4.jpeg','/assets/gallery/5.jpeg','/assets/gallery/6.jpeg','/assets/gallery/7.jpeg','/assets/gallery/8.jpeg','/assets/gallery/9.jpeg','/assets/gallery/10.jpeg', '/assets/gallery/DND02054.jpg', '/assets/gallery/DND02207.jpg', '/assets/gallery/DND01687.jpg'].map((src, i) => (
+                  <button 
+                    key={i} 
+                    onClick={() => setZoomedImage(src)}
+                    className="aspect-square bg-stone-800 border-2 border-stone-600 overflow-hidden relative group hover:border-amber-400 transition-colors focus:outline-none"
+                  >
+                    <img 
+                      src={src} 
+                      alt={`Galeri ${i+1}`} 
+                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300" 
+                    />
+                  </button>
                 ))}
               </div>
               <div className="p-4 bg-stone-950 border-t-4 border-amber-900"><button onClick={closeModal} className="w-full py-3 bg-amber-600 text-white font-bold rounded uppercase text-sm border-b-4 border-amber-900 active:border-b-0 active:translate-y-1">Tutup Peti</button></div>
+
+              {/* FAKTA TEKNIS: UI Lightbox / Zoomed Image */}
+              <AnimatePresence>
+                {zoomedImage && (
+                  <motion.div 
+                    initial={{ opacity: 0, scale: 0.9 }} 
+                    animate={{ opacity: 1, scale: 1 }} 
+                    exit={{ opacity: 0, scale: 0.9 }} 
+                    className="absolute inset-0 z-50 bg-black/90 flex flex-col items-center justify-center p-4 backdrop-blur-md"
+                  >
+                    <img src={zoomedImage} alt="Zoomed" className="w-full max-h-[70vh] object-contain border-4 border-amber-500 rounded-lg shadow-2xl mb-4" />
+                    <button 
+                      onClick={() => setZoomedImage(null)} 
+                      className="px-6 py-2 bg-stone-800 text-white font-bold rounded-full uppercase text-xs border-2 border-stone-600 hover:bg-stone-700 active:scale-95 transition-transform"
+                    >
+                      Kembali ke Grid
+                    </button>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
             </motion.div>
           </div>
         )}
@@ -276,7 +413,62 @@ export default function GroundMap() {
             </motion.div>
           </div>
         )}
+
+        {/* =========================================
+            E. MODAL HADIAH / TANDA KASIH
+            ========================================= */}
+        {activeModal === 'gift' && (
+          <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+            <motion.div initial={{ scale: 0.8, y: 50, opacity: 0 }} animate={{ scale: 1, y: 0, opacity: 1 }} exit={{ scale: 0.8, y: 50, opacity: 0 }} className="w-full max-w-[340px] bg-white rounded-xl shadow-2xl border-4 border-pink-500 overflow-hidden">
+              <div className="bg-pink-500 text-white text-center py-4 border-b-4 border-pink-700">
+                <h2 className="font-black text-xl uppercase tracking-widest drop-shadow-md">Tanda Kasih</h2>
+              </div>
+              
+              <div className="p-5 text-stone-800 text-sm max-h-[70vh] overflow-y-auto scrollbar-thin">
+                <p className="text-center mb-5 text-xs text-stone-600">Kehadiran dan doa restu Anda adalah hadiah terbaik bagi kami. Namun, jika Anda ingin memberikan tanda kasih, dapat melalui:</p>
+                
+                {/* Rekening BNI */}
+                <div className="bg-stone-50 p-3 rounded-lg border-2 border-stone-200 mb-3 flex flex-col gap-1 shadow-sm">
+                  <div className="flex justify-between items-center">
+                    <span className="font-black text-teal-600 text-base italic">BNI</span>
+                    <span className="text-[10px] font-bold text-stone-500">A.n Vina Rahmatika</span>
+                  </div>
+                  <div className="flex justify-between items-center mt-1">
+                    <span className="font-mono font-bold text-lg text-stone-800 tracking-wider">1724403295</span>
+                    <button onClick={() => {navigator.clipboard.writeText('1724403295'); alert('Rekening BNI berhasil disalin!');}} className="bg-stone-200 px-3 py-1.5 rounded text-[10px] font-bold uppercase hover:bg-stone-300 active:scale-95 transition-transform border border-stone-300 text-stone-700">Salin</button>
+                  </div>
+                </div>
+
+                {/* Rekening BRI */}
+                <div className="bg-stone-50 p-3 rounded-lg border-2 border-stone-200 mb-4 flex flex-col gap-1 shadow-sm">
+                  <div className="flex justify-between items-center">
+                    <span className="font-black text-blue-800 text-base italic">BRI</span>
+                    <span className="text-[10px] font-bold text-stone-500">A.n Vina Rahmatika</span>
+                  </div>
+                  <div className="flex justify-between items-center mt-1">
+                    <span className="font-mono font-bold text-lg text-stone-800 tracking-wider">157701001658531</span>
+                    <button onClick={() => {navigator.clipboard.writeText('157701001658531'); alert('Rekening BRI berhasil disalin!');}} className="bg-stone-200 px-3 py-1.5 rounded text-[10px] font-bold uppercase hover:bg-stone-300 active:scale-95 transition-transform border border-stone-300 text-stone-700">Salin</button>
+                  </div>
+                </div>
+
+                {/* Alamat Kontrakan */}
+                <div className="bg-orange-50 p-3 rounded-lg border-2 border-orange-200 mb-5 shadow-sm">
+                  <p className="font-bold text-orange-700 text-xs mb-1">Kirim Kado Fisik</p>
+                  <p className="text-[11px] text-stone-700 mb-3 leading-relaxed font-medium">Jl. Ploso Timur I No.11, Ploso, Kec. Tambaksari, Surabaya, Jawa Timur 60131.</p>
+                  <button onClick={() => {navigator.clipboard.writeText('Jl. Ploso Timur I No.11, Ploso, Kec. Tambaksari, Surabaya, Jawa Timur 60131.'); alert('Alamat berhasil disalin!');}} className="w-full bg-orange-200 text-orange-800 py-2 rounded text-[10px] font-bold uppercase border border-orange-300 hover:bg-orange-300 active:scale-95 transition-transform">Salin Alamat Lengkap</button>
+                </div>
+
+                <button onClick={closeModal} className="w-full py-2.5 bg-stone-200 text-stone-700 font-bold rounded uppercase text-xs tracking-wider border-b-4 border-stone-400 active:border-b-0 active:translate-y-1 transition-all">Tutup Jendela</button>
+              </div>
+            </motion.div>
+          </div>
+        )}
+
       </AnimatePresence>
+      </>
+      )}
+      {/* Bisa tambahkan Loading screen sederhana kalau mau */}
+      {!isMounted && <div className="absolute inset-0 flex items-center justify-center bg-[#0A98AC] text-white">Loading Petualangan...</div>}
     </div>
   );
 }
