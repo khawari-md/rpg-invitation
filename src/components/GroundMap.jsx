@@ -309,7 +309,7 @@ export default function GroundMap() {
                 <p className="text-xs uppercase tracking-widest text-[#8c5832] font-bold mb-4">Undangan Pernikahan</p>
                 <p className="text-xs text-stone-700 mb-2">Kepada Yth. Bapak/Ibu/Saudara/i:</p>
                 <p className="text-lg font-bold text-stone-900 border-b-2 border-[#8c5832] inline-block px-4 pb-1 mb-4 capitalize">{guestName}</p>
-                <p className="text-xs leading-relaxed text-stone-800 mb-4">Assalamu'alaikum Warahmatullahi Wabarakatuh.<br/><br/>Tanpa mengurangi rasa hormat, kami bermaksud mengundang Bapak/Ibu/Saudara/i untuk hadir dan memberikan doa restu pada acara pernikahan kami:</p>
+                <p className="text-xs leading-relaxed text-stone-800 mb-4">Assalamu'alaikum Warahmatullahi Wabarakatuh.<br/><br/>Tanpa mengurangi rasa hormat, kami bermaksud mengundang Bapak/Ibu/Saudara/i untuk hadir dan memberikan doa restu pada acara resepsi pernikahan kami:</p>
                 <p className="text-2xl font-black tracking-wide text-stone-950 font-serif mt-2">Khawari</p><p className="text-xs font-bold text-[#8c5832] my-1">&</p><p className="text-2xl font-black tracking-wide text-stone-950 font-serif mb-5">Vina</p>
                 <p className="text-xs leading-relaxed text-stone-800 mb-6">Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Anda berkenan hadir.<br/><br/>Wassalamu'alaikum Warahmatullahi Wabarakatuh.</p>
                 <p className="text-[10px] italic text-stone-600">*Gunakan tombol arah di bawah setelah menutup gulungan ini untuk melihat detail waktu dan lokasi acara.</p>
