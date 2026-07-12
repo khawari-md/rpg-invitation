@@ -283,9 +283,9 @@ export default function GroundMap() {
 
       {/* 3. PLAYER (Dikunci permanen di tengah layar) */}
       <div 
-        className="absolute bottom-[177px] z-20 pointer-events-none" 
+        className="absolute bottom-[327px] z-20 pointer-events-none" 
         // FAKTA TEKNIS: Setengah dari frameWidth (48px) adalah 24px
-        style={{ left: '50vw', transform: 'translateX(-24px)' }} 
+        style={{ left: '50vw', transform: 'translateX(-64px)' }} 
       >
         <PlayerSprite isWalking={isWalking} facingRight={facingRight} />
       </div>
