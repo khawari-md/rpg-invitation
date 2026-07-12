@@ -344,7 +344,7 @@ export default function GroundMap() {
             <motion.div initial={{ scale: 0.8, y: 50, opacity: 0 }} animate={{ scale: 1, y: 0, opacity: 1 }} exit={{ scale: 0.8, y: 50, opacity: 0 }} className="w-full max-w-[380px] bg-stone-900 border-4 border-amber-500 rounded-xl overflow-hidden shadow-2xl relative">
               <div className="text-center py-4 bg-gradient-to-r from-amber-700 via-yellow-500 to-amber-700 border-b-4 border-amber-900"><h2 className="font-black text-xl uppercase tracking-widest text-stone-900 drop-shadow-md">Artefak Kenangan</h2></div>
               <div className="p-4 grid grid-cols-2 gap-3 max-h-[60vh] overflow-y-auto scrollbar-thin">
-                {['/assets/gallery/1.jpeg','/assets/gallery/2.jpeg','/assets/gallery/3.jpeg','/assets/gallery/4.jpeg','/assets/gallery/5.jpeg','/assets/gallery/6.jpeg','/assets/gallery/7.jpeg','/assets/gallery/8.jpeg','/assets/gallery/9.jpeg','/assets/gallery/10.jpeg', '/assets/gallery/DND02054.jpg', '/assets/gallery/DND02207.jpg', '/assets/gallery/DND01687.jpg'].map((src, i) => (
+                {['/assets/gallery/1.jpeg','/assets/gallery/2.jpeg','/assets/gallery/3.jpeg','/assets/gallery/4.jpeg','/assets/gallery/5.jpeg','/assets/gallery/6.jpeg','/assets/gallery/7.jpeg','/assets/gallery/8.jpeg','/assets/gallery/9.jpeg','/assets/gallery/10.jpeg', '/assets/gallery/DND02054.jpg', '/assets/gallery/DND01987.jpg', '/assets/gallery/DND02207.jpg', '/assets/gallery/DND01687.jpg'].map((src, i) => (
                   <button 
                     key={i} 
                     onClick={() => setZoomedImage(src)}
