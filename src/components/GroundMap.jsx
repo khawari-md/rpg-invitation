@@ -187,27 +187,32 @@ export default function GroundMap() {
         </div>
       </div>
 
-      {/* 2. INFINITE WORLD MAP */}
-      <motion.div className="absolute top-0 left-0 h-full flex items-end" style={{ width: `${dynamicMapWidth}px`}} animate={{ x: `calc(50vw + ${mapX}px)` }} transition={{ type: "tween", duration: 1.2, ease: "easeInOut" }}>
+      {/* 2. LINEAR WORLD MAP (Tidak berulang) */}
+      <motion.div 
+        className="absolute top-0 left-0 h-full flex items-end" 
+        style={{ width: `${dynamicMapWidth}px`}} 
+        animate={{ x: `calc(50vw + ${mapX}px)` }} 
+        transition={{ type: "tween", duration: 1.2, ease: "easeInOut" }}
+      >
+        {/* Background Tanah & Rumput */}
         <div className="absolute top-0 left-0 w-full bottom-[254px] bg-[url('/assets/environment/ground-tile.png')] bg-repeat-x bg-[length:auto_100%] z-0" />
         <div className="absolute bottom-0 left-0 w-full h-[254px] bg-amber-800 border-t-8 border-green-600 z-10" />
         
-        {renderCycles.map(cycle => {
-          const offset = cycle * LOOP_WIDTH;
-          // FAKTA TEKNIS: Ini adalah titik 0 maya kita (Tepat di tengah layar)
+        {/* FAKTA TEKNIS: Kita bungkus semua pos dalam satu grup. baseOffset ditaruh di sini */}
+        {(() => {
           const baseOffset = (safeWidth / 2) + 20;
           return (
-            <React.Fragment key={cycle}>
-              {/* FAKTA TEKNIS: Pos Surat digeser ke 200 */}
-              <button onClick={() => openModal('letter')} className="absolute bottom-[254px] text-center z-20 focus:outline-none" style={{ left: `${baseOffset + 50 + offset}px` }}>
+            <>
+              {/* POS 1: Surat (50) */}
+              <button onClick={() => openModal('letter')} className="absolute bottom-[254px] text-center z-20 focus:outline-none" style={{ left: `${baseOffset + 50}px` }}>
                 <div className="absolute -top-12 left-1/2 -translate-x-1/2 bg-yellow-400 text-stone-900 text-[10px] uppercase font-black px-2 py-1 border-2 border-stone-900 rounded shadow-md animate-bounce z-10">Buka Surat!<div className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-0 h-0 border-l-[4px] border-l-transparent border-r-[4px] border-r-transparent border-t-[4px] border-t-stone-900" /></div>
                 <div className="absolute inset-0 bg-yellow-300 rounded-full blur-xl animate-pulse opacity-70 scale-150" />
                 <div className="w-12 h-14 bg-red-600 border-4 border-stone-900 rounded-t-full relative flex items-center justify-center shadow-md z-0"><div className="absolute -right-2 top-3 w-4 h-2 bg-amber-500 border-2 border-stone-900 origin-left rotate-12" /><div className="w-6 h-2 bg-stone-900 rounded-sm" /></div>
                 <div className="w-3 h-10 bg-stone-500 border-x-4 border-stone-900 mx-auto relative z-0" />
               </button>
 
-              {/* FAKTA TEKNIS: Pos Misi digeser ke 600 */}
-              <button onClick={() => openModal('event')} className="absolute bottom-[254px] text-center z-20 focus:outline-none flex flex-col items-center" style={{ left: `${baseOffset + 450 + offset}px` }}>
+              {/* POS 2: Misi (450) */}
+              <button onClick={() => openModal('event')} className="absolute bottom-[254px] text-center z-20 focus:outline-none flex flex-col items-center" style={{ left: `${baseOffset + 450}px` }}>
                 <div className="absolute -top-10 left-1/2 -translate-x-1/2 bg-yellow-400 text-stone-900 text-[10px] uppercase font-black px-2 py-1 border-2 border-stone-900 rounded shadow-md animate-bounce z-10">Cek Misi!<div className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-0 h-0 border-l-[4px] border-l-transparent border-r-[4px] border-r-transparent border-t-[4px] border-t-stone-900" /></div>
                 <div className="absolute inset-0 bg-yellow-300 rounded-full blur-xl animate-pulse opacity-50 scale-150" />
                 <div className="w-36 h-20 bg-[#8c5832] border-4 border-[#4d3019] shadow-md relative z-10 flex items-center justify-center hover:bg-[#7a4c2b] transition-colors">
@@ -217,8 +222,8 @@ export default function GroundMap() {
                 <div className="w-28 flex justify-between relative z-0 -mt-1"><div className="w-4 h-12 bg-[#5c3a21] border-x-4 border-[#331e0f]" /><div className="w-4 h-12 bg-[#5c3a21] border-x-4 border-[#331e0f]" /></div>
               </button>
 
-              {/* FAKTA TEKNIS: Pos Peti digeser ke 1000 */}
-              <button onClick={() => openModal('gallery')} className="absolute bottom-[254px] text-center z-20 focus:outline-none group" style={{ left: `${baseOffset + 850 + offset}px` }}>
+              {/* POS 3: Peti (850) */}
+              <button onClick={() => openModal('gallery')} className="absolute bottom-[254px] text-center z-20 focus:outline-none group" style={{ left: `${baseOffset + 850}px` }}>
                 <div className="absolute -top-10 left-1/2 -translate-x-1/2 bg-yellow-400 text-stone-900 text-[10px] uppercase font-black px-2 py-1 border-2 border-stone-900 rounded shadow-md animate-bounce z-10">Buka Peti!<div className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-0 h-0 border-l-[4px] border-l-transparent border-r-[4px] border-r-transparent border-t-[4px] border-t-stone-900" /></div>
                 <div className="absolute inset-0 bg-amber-400 rounded-full blur-2xl animate-pulse opacity-60 scale-150" />
                 <div className="w-24 h-16 relative z-0 group-active:scale-95 transition-transform">
@@ -227,8 +232,8 @@ export default function GroundMap() {
                 </div>
               </button>
 
-              {/* FAKTA TEKNIS: Pos Altar digeser ke 1400 */}
-              <button onClick={() => openModal('guestbook')} className="absolute bottom-[254px] text-center z-20 focus:outline-none flex flex-col items-center group" style={{ left: `${baseOffset + 1250 + offset}px` }}>
+              {/* POS 4: Altar (1250) */}
+              <button onClick={() => openModal('guestbook')} className="absolute bottom-[254px] text-center z-20 focus:outline-none flex flex-col items-center group" style={{ left: `${baseOffset + 1250}px` }}>
                 <div className="absolute -top-14 left-1/2 -translate-x-1/2 bg-cyan-400 text-stone-900 text-[10px] uppercase font-black px-2 py-1 border-2 border-stone-900 rounded shadow-md animate-bounce z-30">Tulis Mantra Restu!<div className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-0 h-0 border-l-[4px] border-l-transparent border-r-[4px] border-r-transparent border-t-[4px] border-t-stone-900" /></div>
                 <div className="absolute bottom-10 inset-0 bg-cyan-300 rounded-full blur-2xl animate-pulse opacity-60 scale-150 z-0" />
                 <motion.div animate={{ y: [0, -10, 0] }} transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }} className="relative z-20 w-24 h-16 flex justify-center items-end mb-1 drop-shadow-lg">
@@ -248,39 +253,32 @@ export default function GroundMap() {
                 </div>
               </button>
 
-              {/* =========================================
-                  FAKTA TEKNIS: POS BARU - KOTAK HADIAH (X=1800) 
-                  ========================================= */}
-              <button onClick={() => openModal('gift')} className="absolute bottom-[254px] text-center z-20 focus:outline-none group" style={{ left: `${baseOffset + 1650 + offset}px` }}>
+              {/* POS 5: Hadiah (1650) */}
+              <button onClick={() => openModal('gift')} className="absolute bottom-[254px] text-center z-20 focus:outline-none group" style={{ left: `${baseOffset + 1650}px` }}>
                 {/* Label & Glow */}
                 <div className="absolute -top-12 left-1/2 -translate-x-1/2 bg-yellow-400 text-stone-900 text-[10px] uppercase font-black px-2 py-1 border-2 border-stone-900 rounded shadow-md animate-bounce z-20">Tanda Kasih!<div className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-0 h-0 border-l-[4px] border-l-transparent border-r-[4px] border-r-transparent border-t-[4px] border-t-stone-900" /></div>
                 <div className="absolute inset-0 bg-pink-400 rounded-full blur-2xl animate-pulse opacity-60 scale-150 z-0" />
                 
                 {/* Visual Kotak Amplop & Kotak Kado */}
                 <div className="relative z-10 flex items-end justify-center gap-1 group-active:scale-95 transition-transform">
-                  {/* Kotak Amplop Kayu */}
                   <div className="w-12 h-16 bg-[#e6d0a3] border-4 border-[#8c5832] flex justify-center pt-2 rounded-t-sm shadow-md relative">
-                    <div className="w-6 h-1 bg-stone-900 rounded-full"></div> {/* Lubang Amplop */}
+                    <div className="w-6 h-1 bg-stone-900 rounded-full"></div>
                     <div className="absolute top-6 w-5 h-4 border-2 border-[#8c5832] flex items-center justify-center bg-white/50"><div className="w-2 h-2 bg-yellow-500 rounded-full"></div></div>
                   </div>
-                  {/* Kotak Kado Merah Muda dgn Pita Kuning */}
                   <div className="w-14 h-12 bg-rose-500 border-4 border-stone-900 relative shadow-md">
                     <div className="absolute top-0 left-1/2 -translate-x-1/2 w-2 h-full bg-yellow-400 border-x-2 border-stone-900"></div>
                     <div className="absolute top-1/2 left-0 -translate-y-1/2 w-full h-2 bg-yellow-400 border-y-2 border-stone-900"></div>
-                    {/* Pita Atas */}
                     <div className="absolute -top-4 left-1/2 -translate-x-1/2 flex">
                       <div className="w-3 h-4 bg-yellow-400 border-2 border-stone-900 rounded-full -mr-1 rotate-[-30deg]"></div>
                       <div className="w-3 h-4 bg-yellow-400 border-2 border-stone-900 rounded-full rotate-[30deg]"></div>
                     </div>
                   </div>
                 </div>
-                {/* Meja Alas Kayu */}
                 <div className="w-32 h-4 bg-[#8c5832] border-2 border-[#4d3019] mx-auto relative z-0 shadow-lg rounded-sm mt-0.5"></div>
               </button>
-
-            </React.Fragment>
+            </>
           );
-        })}
+        })()}
       </motion.div>
 
       {/* 3. PLAYER (Dikunci permanen di tengah layar) */}
@@ -295,7 +293,7 @@ export default function GroundMap() {
       {/* 4. CONTROLS */}
       <div className="absolute bottom-8 left-0 w-full px-8 flex justify-between z-30">
         <button onClick={() => triggerMovement(false)} disabled={isWalking || worldX <= 200 || activeModal !== null} suppressHydrationWarning className={`w-20 h-20 rounded-full border-4 border-stone-700 bg-stone-300 shadow-[0_6px_0_rgb(87,83,78)] flex items-center justify-center text-3xl font-black active:translate-y-2 active:shadow-none transition-all ${worldX <= 200 || activeModal !== null ? 'opacity-50 cursor-not-allowed' : 'hover:bg-stone-200'}`}>&larr;</button>
-        <button onClick={() => triggerMovement(true)} disabled={isWalking || activeModal !== null} suppressHydrationWarning className={`w-20 h-20 rounded-full border-4 border-stone-700 bg-stone-300 shadow-[0_6px_0_rgb(87,83,78)] flex items-center justify-center text-3xl font-black active:translate-y-2 active:shadow-none transition-all ${activeModal !== null ? 'opacity-50 cursor-not-allowed' : 'hover:bg-stone-200'}`}>&rarr;</button>
+        <button onClick={() => triggerMovement(true)} disabled={isWalking || activeModal !== null || worldX >= 1650} suppressHydrationWarning className={`w-20 h-20 rounded-full border-4 border-stone-700 bg-stone-300 shadow-[0_6px_0_rgb(87,83,78)] flex items-center justify-center text-3xl font-black active:translate-y-2 active:shadow-none transition-all ${activeModal !== null ? 'opacity-50 cursor-not-allowed' : 'hover:bg-stone-200'}`}>&rarr;</button>
       </div>
 
       {/* 5. MODALS */}

@@ -8,13 +8,13 @@ export default function PlayerSprite({ isWalking, facingRight }) {
   // ==========================================
   // KONFIGURASI STRIP SPRITE SHEET 2048x256
   // ==========================================
-  const frameWidth = 256;      // 2048 lebar total / 8 gambar = 256px
-  const frameHeight = 256;     // Tinggi total file = 256px (1 baris)
+  const frameWidth = 100;      // 2048 lebar total / 8 gambar = 256px
+  const frameHeight = 100;     // Tinggi total file = 256px (1 baris)
   const totalWalkFrames = 7;   // Gambar 1 sampai 7 (indeks 0-6) untuk jalan
   const idleFrameIndex = 7;    // Gambar ke-8 (indeks 7) untuk posisi diam/idle
   
   // Menyesuaikan ukuran karakter di layar web (0.6 = sekitar 150px)
-  const scaleMultiplier = 0.4; 
+  const scaleMultiplier = 8; 
   // ==========================================
 
   useEffect(() => {
@@ -45,7 +45,7 @@ export default function PlayerSprite({ isWalking, facingRight }) {
       style={{
         width: `${frameWidth}px`,
         height: `${frameHeight}px`,
-        backgroundImage: `url('/assets/characters/guest-sprite.png')`,
+        backgroundImage: `url('/assets/characters/Soldier_Walk.png')`,
         backgroundPosition: `${xPos}px ${yPos}px`,
         // Menggabungkan skala ukuran dengan arah balik badan (kiri/kanan)
         transform: `scale(${scaleMultiplier}) scaleX(${facingRight ? 1 : -1})`,
