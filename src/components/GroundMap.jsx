@@ -293,7 +293,7 @@ export default function GroundMap() {
       {/* 4. CONTROLS */}
       <div className="absolute bottom-8 left-0 w-full px-8 flex justify-between z-30">
         <button onClick={() => triggerMovement(false)} disabled={isWalking || worldX <= 200 || activeModal !== null} suppressHydrationWarning className={`w-20 h-20 rounded-full border-4 border-stone-700 bg-stone-300 shadow-[0_6px_0_rgb(87,83,78)] flex items-center justify-center text-3xl font-black active:translate-y-2 active:shadow-none transition-all ${worldX <= 200 || activeModal !== null ? 'opacity-50 cursor-not-allowed' : 'hover:bg-stone-200'}`}>&larr;</button>
-        <button onClick={() => triggerMovement(true)} disabled={isWalking || activeModal !== null || worldX >= 1650} suppressHydrationWarning className={`w-20 h-20 rounded-full border-4 border-stone-700 bg-stone-300 shadow-[0_6px_0_rgb(87,83,78)] flex items-center justify-center text-3xl font-black active:translate-y-2 active:shadow-none transition-all ${activeModal !== null ? 'opacity-50 cursor-not-allowed' : 'hover:bg-stone-200'}`}>&rarr;</button>
+        <button onClick={() => triggerMovement(true)} disabled={isWalking || activeModal !== null || worldX >= 1650} suppressHydrationWarning className={`w-20 h-20 rounded-full border-4 border-stone-700 bg-stone-300 shadow-[0_6px_0_rgb(87,83,78)] flex items-center justify-center text-3xl font-black active:translate-y-2 active:shadow-none transition-all ${worldX >= 1650 || activeModal !== null ? 'opacity-50 cursor-not-allowed' : 'hover:bg-stone-200'}`}>&rarr;</button>
       </div>
 
       {/* 5. MODALS */}
