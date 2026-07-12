@@ -284,9 +284,9 @@ export default function GroundMap() {
       {/* 3. PLAYER (Dikunci permanen di tengah layar) */}
       <div 
         className="absolute bottom-[177px] z-20 pointer-events-none" 
-        style={{ left: '50vw', transform: 'translateX(-128px)' }} 
+        // FAKTA TEKNIS: Setengah dari frameWidth (48px) adalah 24px
+        style={{ left: '50vw', transform: 'translateX(-24px)' }} 
       >
-        {/* Karakter hanya bermain animasi jalan/diam, posisinya tidak berubah */}
         <PlayerSprite isWalking={isWalking} facingRight={facingRight} />
       </div>
 

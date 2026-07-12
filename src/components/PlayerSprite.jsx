@@ -3,40 +3,30 @@
 import React, { useState, useEffect } from 'react';
 
 export default function PlayerSprite({ isWalking, facingRight }) {
-  const [frame, setFrame] = useState(7); // Default langsung di set ke 7 (gambar ke-8)
+  const [frame, setFrame] = useState(0);
 
   // ==========================================
-  // KONFIGURASI STRIP SPRITE SHEET 2048x256
+  // KONFIGURASI STRIP SPRITE SHEET 288x64 (6 Frame)
   // ==========================================
-  const frameWidth = 100;      // 2048 lebar total / 8 gambar = 256px
-  const frameHeight = 100;     // Tinggi total file = 256px (1 baris)
-  const totalWalkFrames = 7;   // Gambar 1 sampai 7 (indeks 0-6) untuk jalan
-  const idleFrameIndex = 7;    // Gambar ke-8 (indeks 7) untuk posisi diam/idle
+  const frameWidth = 48;      // 288 lebar total / 6 gambar = 48px
+  const frameHeight = 64;     // Tinggi total file = 64px
+  const totalFrames = 6;      // Total 6 frame (indeks 0 sampai 5)
   
-  // Menyesuaikan ukuran karakter di layar web (0.6 = sekitar 150px)
-  const scaleMultiplier = 8; 
+  // FAKTA TEKNIS: Karena 48x64 itu cukup kecil, kita kalikan ukurannya 
+  // menjadi 2.5x lipat agar pas dengan skala dunia map lu.
+  const scaleMultiplier = 2.5; 
   // ==========================================
 
   useEffect(() => {
-    let interval;
-    if (isWalking) {
-      // Jika berjalan, lakukan loop dari indeks 0 sampai 6
-      interval = setInterval(() => {
-        setFrame((prevFrame) => {
-          // Jika sebelumnya berada di frame idle (7), mulai jalan dari 0
-          if (prevFrame >= totalWalkFrames - 1) return 0;
-          return prevFrame + 1;
-        });
-      }, 100); // 100ms per frame agar perpindahan 7 animasi jalannya halus
-    } else {
-      // Jika berhenti, paksa kembali ke gambar ke-8 (indeks 7)
-      setFrame(idleFrameIndex);
-    }
+    // FAKTA TEKNIS: Karena Witch ini selalu melayang, animasinya tidak butuh 
+    // pengecekan isWalking. Dia akan terus nge-loop dari frame 0 ke 5 tiada henti.
+    const interval = setInterval(() => {
+      setFrame((prevFrame) => (prevFrame + 1) % totalFrames);
+    }, 120); // 120ms sedikit lebih santai untuk efek melayang di udara
     
     return () => clearInterval(interval);
-  }, [isWalking]);
+  }, []); // Dependency array kosong = berjalan konstan selamanya
 
-  // Karena hanya ada 1 baris, posisi koordinat Y selalu terkunci di 0
   const xPos = -(frame * frameWidth);
   const yPos = 0;
 
@@ -45,11 +35,11 @@ export default function PlayerSprite({ isWalking, facingRight }) {
       style={{
         width: `${frameWidth}px`,
         height: `${frameHeight}px`,
-        backgroundImage: `url('/assets/characters/Soldier_Walk.png')`,
+        backgroundImage: `url('/assets/characters/WitchFlying.png')`, 
         backgroundPosition: `${xPos}px ${yPos}px`,
-        // Menggabungkan skala ukuran dengan arah balik badan (kiri/kanan)
-        transform: `scale(${scaleMultiplier}) scaleX(${facingRight ? 1 : -1})`,
-        imageRendering: 'pixelated', // Memastikan piksel tetap tajam saat di-scale
+        // Menggabungkan skala pembesaran dengan arah hadap kiri/kanan
+        transform: `scale(${scaleMultiplier}) scaleX(${facingRight ? -1 : 1})`,
+        imageRendering: 'pixelated', 
         backgroundRepeat: 'no-repeat'
       }}
       className="mx-auto"
