@@ -98,8 +98,11 @@ export default function GroundMap() {
     if (activeModal) return;
     setFacingRight(dirRight);
     setIsWalking(true);
-    setWorldX(prev => Math.max(50, dirRight ? prev + STEP : prev - STEP));
-    
+    setWorldX(prev => {
+      let nextPos = dirRight ? prev + STEP : prev - STEP;
+      return Math.max(50, Math.min(2100, nextPos)); 
+    });
+
     if (walkTimeoutRef.current) clearTimeout(walkTimeoutRef.current);
     walkTimeoutRef.current = setTimeout(() => setIsWalking(false), 1200); 
   };
@@ -187,15 +190,43 @@ export default function GroundMap() {
         </div>
       </div>
 
+      {/* =========================================
+          LAYER PARALLAX (BACKGROUND IMAGES)
+          FAKTA TEKNIS: Kita gunakan backgroundPositionX agar gambar ngeloop
+          tanpa batas, dan kotaknya tetap w-full (anti bolong).
+          ========================================= */}
+      
+      {/* 1. AWAN (Paling Belakang, Paling Lambat) */}
+      <motion.div 
+        className="absolute bottom-[254px] left-0 w-full h-[75vh] pointer-events-none z-0 bg-[url('/assets/environment/awan.png')] bg-bottom bg-repeat-x bg-[length:auto_100%]" 
+        // Titik 50 adalah start karakter. Jika worldX = 50, maka hasilnya 0 (rata kiri sempurna).
+        animate={{ backgroundPositionX: `${-(worldX - 50) * 0.2}px` }} 
+        transition={{ type: "tween", duration: 1.2, ease: "easeInOut" }}
+      />
+
+      {/* 2. GUNUNG (Tengah, Kecepatan Sedang) */}
+      <motion.div 
+        className="absolute bottom-[254px] left-0 w-full h-[75vh] pointer-events-none z-[1] bg-[url('/assets/environment/gunung.png')] bg-bottom bg-repeat-x bg-[length:auto_100%]" 
+        animate={{ backgroundPositionX: `${-(worldX - 50) * 0.25}px` }} 
+        transition={{ type: "tween", duration: 1.2, ease: "easeInOut" }}
+      />
+
+      {/* 3. HUTAN (Paling Depan dari BG, Paling Cepat) */}
+      <motion.div 
+        className="absolute bottom-[254px] left-0 w-full h-[75vh] pointer-events-none z-[2] bg-[url('/assets/environment/hutan.png')] bg-bottom bg-repeat-x bg-[length:auto_100%]" 
+        animate={{ backgroundPositionX: `${-(worldX - 50) * 0.75}px` }} 
+        transition={{ type: "tween", duration: 1.2, ease: "easeInOut" }}
+      />
+
       {/* 2. LINEAR WORLD MAP (Tidak berulang) */}
       <motion.div 
-        className="absolute top-0 left-0 h-full flex items-end" 
+        className="absolute top-0 left-0 h-full flex items-end z-10" 
         style={{ width: `${dynamicMapWidth}px`}} 
         animate={{ x: `calc(50vw + ${mapX}px)` }} 
         transition={{ type: "tween", duration: 1.2, ease: "easeInOut" }}
       >
         {/* Background Tanah & Rumput */}
-        <div className="absolute top-0 left-0 w-full bottom-[254px] bg-[url('/assets/environment/ground-tile.png')] bg-repeat-x bg-[length:auto_100%] z-0" />
+        {/* FAKTA TEKNIS: top-0 dibuang. Kita ganti dengan h-full, tapi posisinya di-anchor ke bg-bottom supaya rumputnya cuma nempel di atas tanah dan nggak nutupin gunung */}
         <div className="absolute bottom-0 left-0 w-full h-[254px] bg-amber-800 border-t-8 border-green-600 z-10" />
         
         {/* FAKTA TEKNIS: Kita bungkus semua pos dalam satu grup. baseOffset ditaruh di sini */}
@@ -276,6 +307,37 @@ export default function GroundMap() {
                 </div>
                 <div className="w-32 h-4 bg-[#8c5832] border-2 border-[#4d3019] mx-auto relative z-0 shadow-lg rounded-sm mt-0.5"></div>
               </button>
+
+              {/* POS 6 - PORTAL PENUTUP (X=2050)*/}
+              <button onClick={() => openModal('portal')} className="absolute bottom-[254px] text-center z-20 focus:outline-none flex flex-col items-center group" style={{ left: `${baseOffset + 2050}px` }}>
+                
+                {/* Label & Glow */}
+                <div className="absolute -top-14 left-1/2 -translate-x-1/2 bg-purple-700 text-white text-[10px] uppercase font-black px-2 py-1 border-2 border-stone-900 rounded shadow-md animate-bounce z-30 whitespace-nowrap">
+                  Quest Cleared!
+                  <div className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-0 h-0 border-l-[4px] border-l-transparent border-r-[4px] border-r-transparent border-t-[4px] border-t-stone-900" />
+                </div>
+                
+                {/* Visual Portal Sihir RAKSASA */}
+                <div className="relative w-32 h-44 flex items-center justify-center group-active:scale-95 transition-transform origin-bottom">
+                  {/* Cahaya Belakang (Glow) */}
+                  <div className="absolute inset-0 bg-purple-500 rounded-t-full blur-xl animate-pulse opacity-80" />
+                  
+                  {/* Bingkai Batu Portal */}
+                  <div className="absolute w-full h-full bg-stone-600 border-4 border-stone-900 rounded-t-full shadow-inner flex items-center justify-center overflow-hidden">
+                    {/* Lubang Portal (Energi Sihir) */}
+                    <div className="w-[75%] h-[85%] bg-gradient-to-br from-indigo-500 via-purple-500 to-fuchsia-500 rounded-t-full animate-pulse border-2 border-purple-900 relative overflow-hidden">
+                       {/* Partikel bintang di dalam portal */}
+                       <div className="absolute top-4 left-2 w-1.5 h-1.5 bg-white rounded-full animate-ping" />
+                       <div className="absolute bottom-8 right-3 w-2 h-2 bg-cyan-300 rounded-full animate-ping delay-150" />
+                       {/* Pusaran Tengah */}
+                       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-16 bg-white/20 rounded-full blur-md animate-spin" />
+                    </div>
+                  </div>
+                  
+                  {/* Alas Batu/Undakan */}
+                  <div className="absolute -bottom-1 w-40 h-6 bg-stone-500 border-4 border-stone-900 rounded-sm shadow-md" />
+                </div>
+              </button>
             </>
           );
         })()}
@@ -293,7 +355,7 @@ export default function GroundMap() {
       {/* 4. CONTROLS */}
       <div className="absolute bottom-8 left-0 w-full px-8 flex justify-between z-30">
         <button onClick={() => triggerMovement(false)} disabled={isWalking || worldX <= 200 || activeModal !== null} suppressHydrationWarning className={`w-20 h-20 rounded-full border-4 border-stone-700 bg-stone-300 shadow-[0_6px_0_rgb(87,83,78)] flex items-center justify-center text-3xl font-black active:translate-y-2 active:shadow-none transition-all ${worldX <= 200 || activeModal !== null ? 'opacity-50 cursor-not-allowed' : 'hover:bg-stone-200'}`}>&larr;</button>
-        <button onClick={() => triggerMovement(true)} disabled={isWalking || activeModal !== null || worldX >= 1650} suppressHydrationWarning className={`w-20 h-20 rounded-full border-4 border-stone-700 bg-stone-300 shadow-[0_6px_0_rgb(87,83,78)] flex items-center justify-center text-3xl font-black active:translate-y-2 active:shadow-none transition-all ${worldX >= 1650 || activeModal !== null ? 'opacity-50 cursor-not-allowed' : 'hover:bg-stone-200'}`}>&rarr;</button>
+        <button onClick={() => triggerMovement(true)} disabled={isWalking || activeModal !== null || worldX >= 2050} suppressHydrationWarning className={`w-20 h-20 rounded-full border-4 border-stone-700 bg-stone-300 shadow-[0_6px_0_rgb(87,83,78)] flex items-center justify-center text-3xl font-black active:translate-y-2 active:shadow-none transition-all ${activeModal !== null || worldX >= 2050 ? 'opacity-50 cursor-not-allowed' : 'hover:bg-stone-200'}`}>&rarr;</button>
       </div>
 
       {/* 5. MODALS */}
@@ -457,6 +519,44 @@ export default function GroundMap() {
                 </div>
 
                 <button onClick={closeModal} className="w-full py-2.5 bg-stone-200 text-stone-700 font-bold rounded uppercase text-xs tracking-wider border-b-4 border-stone-400 active:border-b-0 active:translate-y-1 transition-all">Tutup Jendela</button>
+              </div>
+            </motion.div>
+          </div>
+        )}
+
+        {/* =========================================
+            F. MODAL PORTAL (TAMAT)
+            ========================================= */}
+        {activeModal === 'portal' && (
+          <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+            <motion.div initial={{ scale: 0.8, y: 50, opacity: 0 }} animate={{ scale: 1, y: 0, opacity: 1 }} exit={{ scale: 0.8, y: 50, opacity: 0 }} className="w-full max-w-[340px] bg-stone-900 rounded-xl shadow-2xl border-4 border-purple-500 overflow-hidden flex flex-col items-center relative text-center">
+              
+              {/* Header JRPG Style */}
+              <div className="w-full bg-purple-700 text-white py-4 border-b-4 border-purple-900 shadow-md">
+                <h2 className="font-black text-2xl uppercase tracking-widest text-yellow-300 drop-shadow-md">Quest Cleared!</h2>
+              </div>
+              
+              {/* Pesan Terima Kasih */}
+              <div className="p-6 text-stone-300 text-sm flex flex-col items-center">
+                <span className="text-4xl mb-4 drop-shadow-lg">🌟</span>
+                <p className="mb-6 leading-relaxed">
+                  Terima kasih telah menyelesaikan petualangan ini dan membaca undangan kami sampai akhir.
+                  <br/><br/>
+                  Kehadiran dan doa restu Anda adalah sihir terkuat bagi perjalanan baru kami.
+                  <br/><br/>
+                  <span className="text-yellow-400 font-bold text-base">Sampai jumpa di hari bahagia!</span>
+                </p>
+                
+                {/* Tombol Teleport (Balik ke 50) */}
+                <button 
+                  onClick={() => {
+                    setWorldX(50); // FAKTA TEKNIS: Melempar karakter kembali ke garis start seketika
+                    closeModal(); 
+                  }} 
+                  className="w-full py-3 bg-purple-600 text-white font-black tracking-widest rounded uppercase text-sm border-b-4 border-purple-900 active:border-b-0 active:translate-y-1 transition-all"
+                >
+                  Kembali ke Awal
+                </button>
               </div>
             </motion.div>
           </div>
