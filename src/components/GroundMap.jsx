@@ -514,7 +514,7 @@ export default function GroundMap() {
                 {/* Alamat Kontrakan */}
                 <div className="bg-orange-50 p-3 rounded-lg border-2 border-orange-200 mb-5 shadow-sm">
                   <p className="font-bold text-orange-700 text-xs mb-1">Kirim Kado Fisik</p>
-                  <p className="text-[11px] text-stone-700 mb-3 leading-relaxed font-medium">Jl. Ploso Timur I No.11, Ploso, Kec. Tambaksari, Surabaya, Jawa Timur 60131.</p>
+                  <p className="text-[11px] text-stone-700 mb-3 leading-relaxed font-medium">Jl. Ploso Timur I No.24, Ploso, Kec. Tambaksari, Surabaya, Jawa Timur 60133.</p>
                   <button onClick={() => {navigator.clipboard.writeText('Jl. Ploso Timur I No.11, Ploso, Kec. Tambaksari, Surabaya, Jawa Timur 60131.'); alert('Alamat berhasil disalin!');}} className="w-full bg-orange-200 text-orange-800 py-2 rounded text-[10px] font-bold uppercase border border-orange-300 hover:bg-orange-300 active:scale-95 transition-transform">Salin Alamat Lengkap</button>
                 </div>
 
