@@ -353,9 +353,34 @@ export default function GroundMap() {
       </div>
 
       {/* 4. CONTROLS */}
-      <div className="absolute bottom-8 left-0 w-full px-8 flex justify-between z-30">
-        <button onClick={() => triggerMovement(false)} disabled={isWalking || worldX <= 200 || activeModal !== null} suppressHydrationWarning className={`w-20 h-20 rounded-full border-4 border-stone-700 bg-stone-300 shadow-[0_6px_0_rgb(87,83,78)] flex items-center justify-center text-3xl font-black active:translate-y-2 active:shadow-none transition-all ${worldX <= 200 || activeModal !== null ? 'opacity-50 cursor-not-allowed' : 'hover:bg-stone-200'}`}>&larr;</button>
-        <button onClick={() => triggerMovement(true)} disabled={isWalking || activeModal !== null || worldX >= 2050} suppressHydrationWarning className={`w-20 h-20 rounded-full border-4 border-stone-700 bg-stone-300 shadow-[0_6px_0_rgb(87,83,78)] flex items-center justify-center text-3xl font-black active:translate-y-2 active:shadow-none transition-all ${activeModal !== null || worldX >= 2050 ? 'opacity-50 cursor-not-allowed' : 'hover:bg-stone-200'}`}>&rarr;</button>
+      <div className="absolute bottom-8 left-0 w-full px-8 flex justify-between z-30 pointer-events-none">
+        
+        {/* Tombol Kiri */}
+        <button 
+          onClick={() => triggerMovement(false)} 
+          disabled={isWalking || worldX <= 50 || activeModal !== null} 
+          suppressHydrationWarning 
+          className={`pointer-events-auto w-20 h-20 rounded-full border-4 border-[#4d3019] bg-[#8c5832] shadow-[0_6px_0_rgb(77,48,25)] flex items-center justify-center text-[#f2e3c6] active:translate-y-2 active:shadow-none transition-all ${worldX <= 50 || activeModal !== null ? 'opacity-50 grayscale cursor-not-allowed' : 'hover:bg-[#a3693e] hover:scale-105'}`}
+        >
+          {/* FAKTA TEKNIS: Pakai SVG murni dengan ketebalan 4px (strokeWidth="4") agar presisi di tengah */}
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="4" stroke="currentColor" className="w-10 h-10">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+          </svg>
+        </button>
+
+        {/* Tombol Kanan */}
+        <button 
+          onClick={() => triggerMovement(true)} 
+          disabled={isWalking || activeModal !== null || worldX >= 2050} 
+          suppressHydrationWarning 
+          className={`pointer-events-auto w-20 h-20 rounded-full border-4 border-[#4d3019] bg-[#8c5832] shadow-[0_6px_0_rgb(77,48,25)] flex items-center justify-center text-[#f2e3c6] active:translate-y-2 active:shadow-none transition-all ${activeModal !== null || worldX >= 2050 ? 'opacity-50 grayscale cursor-not-allowed' : 'hover:bg-[#a3693e] hover:scale-105'}`}
+        >
+          {/* SVG Panah Kanan Tebal */}
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="4" stroke="currentColor" className="w-10 h-10">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+          </svg>
+        </button>
+        
       </div>
 
       {/* 5. MODALS */}
@@ -565,7 +590,6 @@ export default function GroundMap() {
       </AnimatePresence>
       </>
       )}
-      {/* Bisa tambahkan Loading screen sederhana kalau mau */}
       {!isMounted && <div className="absolute inset-0 flex items-center justify-center bg-[#0A98AC] text-white">Loading Petualangan...</div>}
     </div>
   );
